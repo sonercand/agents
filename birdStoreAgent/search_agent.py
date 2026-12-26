@@ -8,10 +8,10 @@ from google.adk.tools.agent_tool import AgentTool
 PROMPT_PATH = Path(__file__).parent / "search-prompt.txt"
 SEARCH_INSTRUCTION = PROMPT_PATH.read_text(encoding="utf-8")
 
-
+SEARCH_MODEL =  "gemini-3.8-flash"
 search_agent = Agent(
     name="betty_web_search_agent",
-    model="gemini-flash-latest",
+    model=SEARCH_MODEL,
     description=(
         "Searches the public web using Google Search grounding for current "
         "bird care trends, avian news, and external information not stored in "
