@@ -1,7 +1,5 @@
 <img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/d1134c90-fe00-414d-8644-b4134c6a7fff" />
 
-
-
 # Betty’s Bird Boutique — Customer Service Agent
 
 A customer service agent built with **Google ADK** and **Vertex AI** for Betty’s Bird Boutique. It routes boutique hours and staff questions to Vertex AI Search, general avian questions to Google Search grounding through an `AgentTool`, and product pricing requests to Cloud SQL for MySQL through MCP Toolbox. Prompt guardrails keep responses focused on birds and the boutique.
@@ -16,7 +14,7 @@ A customer service agent built with **Google ADK** and **Vertex AI** for Betty�
 
 ## Getting Started
 
-These instructions cover the lab environment (`lab16463217-1795793566`) or a local setup with MCP Toolbox connected to Cloud SQL for MySQL.
+These instructions cover a Google Cloud lab environment or a local setup with MCP Toolbox connected to Cloud SQL for MySQL.
 
 ### Prerequisites
 
@@ -32,11 +30,11 @@ These instructions cover the lab environment (`lab16463217-1795793566`) or a loc
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/sonercand/agents.git
+   git clone https://github.com/YOUR_ORG/YOUR_REPO.git
    cd agents
    ```
 
-   If your local commits are on `master`, reconcile the branch with `origin/main` before pushing.
+   Replace the example repository URL with your own repository URL.
 
 2. Create a virtual environment and install dependencies:
 
@@ -46,7 +44,7 @@ These instructions cover the lab environment (`lab16463217-1795793566`) or a loc
    pip install -r requirements.txt
    ```
 
-3. Create a `.env` file in the repository root. Configure your Google Cloud project (for the lab, `lab16463217-1795793566`), `GOOGLE_CLOUD_LOCATION`, Vertex AI Search datastore settings, MySQL connection credentials, and:
+3. Create a `.env` file in the repository root. Configure your Google Cloud project ID, `GOOGLE_CLOUD_LOCATION`, Vertex AI Search datastore settings, MySQL connection credentials, and:
 
    ```dotenv
    TOOLBOX_URL=http://127.0.0.1:5001
@@ -71,7 +69,7 @@ These instructions cover the lab environment (`lab16463217-1795793566`) or a loc
    adk web
    ```
 
-   In the VM lab, obtain the proxy URL:
+   If using a hosted development environment, obtain the preview proxy URL:
 
    ```bash
    echo "$VSCODE_PROXY_URI" | sed 's/{{port}}/8000/'
@@ -107,20 +105,17 @@ Verification is performed end-to-end in a **single `adk web` session**. Expand t
 
 ### Verification Screenshots
 
-- `screenshots/googleSearchGrounding.png`
-- `screenshots/priceCheck.png`
-- `screenshots/searchDocspng`
-- `screenshots/whatBirdBetty.png`
-- `adk1.png`
-- `adk2.png`
-- `adk3.png`
+- `screenshots/01_thursday_hours.png`
+- `screenshots/02_who_is_betty.png`
+- `screenshots/03_bird_species.png`
+- `screenshots/04_diet_and_purchase.png`
 
 Screenshots should show the same session ID across the conversation and expanded tool details.
 
 ## Model and Quota Notes
 
-- The grounded search sub-agent uses an explicit, region-compatible model ID to avoid model-resolution errors such as `gemini-flash-latest` returning HTTP 404.
-- `gemini-3.8-flash-qcd` may encounter per-minute input-token `429 RESOURCE_EXHAUSTED` errors during rapid consecutive tool turns. Pace requests when testing.
+- The grounded search sub-agent uses an explicit, region-compatible model ID to avoid model-resolution errors such as an unavailable model alias returning HTTP 404.
+- Some model configurations may encounter per-minute input-token `429 RESOURCE_EXHAUSTED` errors during rapid consecutive tool turns. Pace requests when testing.
 - The pricing tool should return a clear not-found response when the requested item is absent.
 
 ## Built With
