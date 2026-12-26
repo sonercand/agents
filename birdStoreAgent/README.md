@@ -106,9 +106,13 @@ Verification is performed end-to-end in a **single `adk web` session**. Expand t
 ### Verification Screenshots
 
 - `screenshots/01_thursday_hours.png`
-- `screenshots/02_who_is_betty.png`
-- `screenshots/03_bird_species.png`
-- `screenshots/04_diet_and_purchase.png`
+- `screenshots/01_thursday_hours.png` (also who is betty?)
+- `screenshots/03_whatKindOfBirdDidSheOwn.png`
+- `screenshots/04_whatDoTheyEat.png`
+- `screenshots/08_canIbuyitfromYou.png`
+- `screenshots/05_additional1.png` (what are your store hours? Can I call you at 5:15 pm tomorrow?)
+- `screenshots/06_additional.png`
+- `screenshots/07_additional.png`
 
 Screenshots should show the same session ID across the conversation and expanded tool details.
 
