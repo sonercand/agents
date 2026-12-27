@@ -62,16 +62,30 @@ async def execute_research_workflow(
     print("\n" + "-"*80)
     print("STAGE 1: Domain Classification ")
     print("-"*80)
-
     domain_classifier = DomainClassifierAgent(model=model)
     classification = domain_classifier.classify(client=client, query=query)
+    repeat_classification = domain_classifier.classify(client=client, query=query)
+
+    router_consistent = (
+        classification.get("domain") == repeat_classification.get("domain")
+        and classification.get("complexity") == repeat_classification.get("complexity")
+    )
 
     print(f"   ✓ Domain: {classification.get('domain', 'unknown')}")
     print(f"   ✓ Confidence: {classification.get('confidence', 0):.2f}")
     print(f"   ✓ Complexity: {classification.get('complexity', 'unknown')}")
     print(f"   ✓ Recommended sources: {', '.join(classification.get('recommended_sources', []))}")
+    print(
+        f"   ✓ Repeatability Check: domain={repeat_classification.get('domain', 'unknown')}, "
+        f"consistent={router_consistent}"
+    )
 
-    workflow_results['stage_1_classification'] = classification
+    classification["_repeatability"] = {
+        "repeated_domain": repeat_classification.get("domain"),
+        "repeated_complexity": repeat_classification.get("complexity"),
+        "consistent": router_consistent,
+    }
+    workflow_results["stage_1_classification"] = classification
 
     # ========================================================================
     # STAGE 2: Source Gathering
@@ -94,8 +108,10 @@ async def execute_research_workflow(
         client=client,
         query=query,
         max_iterations=max_iterations,
-        model=model
+        model=model,
+        gathered_sources=sources,
     )
+    
     workflow_results['stage_3_research'] = research
 
     # ========================================================================
@@ -163,7 +179,7 @@ async def execute_research_workflow(
     print("\n" + "="*80)
     print("WORKFLOW COMPLETED")
     print("="*80)
-    print(f"\n. All 7 stages executed successfully")
+    print(f"\n. Stages 1-6 completed; Stage 7 performance evaluation follows") # all 7 stages completed wqas premature
     print(f"\n. Results Summary:")
     print(f"   • Query: {query}")
     print(f"   • Domain: {classification.get('domain', 'unknown')}")
@@ -237,6 +253,17 @@ async def execute_research_workflow(
     else:
         print(f"   ⚠️  Performance evaluation not implemented ")
         workflow_results['stage_7_performance'] = None
+
+    completed_stages = sorted(
+        key for key, value in workflow_results.items()
+        if key.startswith("stage_") and value is not None
+    )
+    total_stages = len(completed_stages)
+    workflow_results["total_stages"] = total_stages
+    workflow_results["completed_stages"] = completed_stages
+    workflow_results["execution_mode"] = "adk_runner_with_to_thread"
+
+    print(f"   ✓ Total Stages Completed: {total_stages}")
 
     return workflow_results
 

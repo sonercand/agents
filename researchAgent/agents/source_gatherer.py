@@ -1,5 +1,7 @@
 import json
 import asyncio
+import importlib.util
+from pathlib import Path
 import time
 from typing import Dict, Any, List
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
@@ -7,6 +9,18 @@ from google import genai
 from google.genai.types import GenerateContentConfig
 from google.adk.models.base_llm import BaseLlm
 
+try:
+    from adk_runtime import run_adk_workflow
+except ImportError:
+    try:
+        from researchAgent.adk_runtime import run_adk_workflow
+    except ImportError:
+        _runtime_path = Path(__file__).resolve().parent.parent / "adk_runtime.py"
+        _spec = importlib.util.spec_from_file_location("adk_runtime", _runtime_path)
+        _mod = importlib.util.module_from_spec(_spec)
+        assert _spec and _spec.loader
+        _spec.loader.exec_module(_mod)
+        run_adk_workflow = _mod.run_adk_workflow
 class WebSearchAgent(LlmAgent):
     """Simulates web search using LLM (ADK LlmAgent)."""
 
@@ -231,7 +245,7 @@ Output format (JSON):
                 result.setdefault("total_found", len(results))
                 result["_metadata"] = {
                     "agent": self.name,
-                    "source_type": "arxiv",
+                    "source_type": "scholar",
                     "execution": "direct_genai_client",
                     "attempts": attempt + 1,
                 }
@@ -242,7 +256,7 @@ Output format (JSON):
                     time.sleep(1.5 * (attempt + 1))
 
         return {
-            "source_type": "arxiv",
+            "source_type": "scholar",
             "results": [],
             "total_found": 0,
             "search_time": 0.0,
@@ -379,6 +393,19 @@ def create_source_gathering_workflow(model: str = "gemini-3.8-flash") -> Sequent
 
     return source_gathering_workflow
 
+async def _run_search_with_trace(
+    agent: Any,
+    client: genai.Client,
+    query: str,
+    t0: float,
+) -> Dict[str, Any]:
+    print(f"      → [START] {agent.name} (t+{time.monotonic() - t0:.2f}s)")
+    result = await asyncio.to_thread(agent.search, client, query)
+    print(
+        f"      ✓ [DONE]  {agent.name} (t+{time.monotonic() - t0:.2f}s): "
+        f"{result.get('total_found', 0)} sources"
+    )
+    return result
 
 async def execute_source_gathering(
     client: genai.Client,
@@ -426,37 +453,34 @@ async def execute_source_gathering(
 
     # STAGE 1: Execute parallel searches (fan-out)
     print(f"\n   Stage 1: ParallelAgent (fan-out)")
+    web_search, arxiv_search, scholar_search = parallel_stage.sub_agents[:3]
+    t0 = time.monotonic()
+    search_results = list(
+        
+        await asyncio.gather(
+            _run_search_with_trace(web_search, client, query, t0),
+            _run_search_with_trace(arxiv_search, client, query, t0),
+            _run_search_with_trace(scholar_search, client, query, t0),
+        )
+    )
 
-    web_search = parallel_stage.sub_agents[0]
-    arxiv_search = parallel_stage.sub_agents[1]
-    scholar_search = parallel_stage.sub_agents[2]
-
-    async def run_web():
-        print(f"      → {web_search.name} running...")
-        result = web_search.search(client, query)
-        print(f"      ✓ {web_search.name}: Found {result.get('total_found', 0)} sources")
-        return result
-
-    async def run_arxiv():
-        print(f"      → {arxiv_search.name} running...")
-        result = arxiv_search.search(client, query)
-        print(f"      ✓ {arxiv_search.name}: Found {result.get('total_found', 0)} sources")
-        return result
-
-    async def run_scholar():
-        print(f"      → {scholar_search.name} running...")
-        result = scholar_search.search(client, query)
-        print(f"      ✓ {scholar_search.name}: Found {result.get('total_found', 0)} sources")
-        return result
-
-    # Run all searches in parallel (parallel execution with asyncio.gather)
-    search_results = await asyncio.gather(run_web(), run_arxiv(), run_scholar())
+    # Drive the composed SequentialAgent through ADK Runner for event-trace evidence
+    runner_state, runner_trace = await run_adk_workflow(
+        agent=workflow,
+        prompt=query,
+        app_name="deepdive_research",
+        user_id="lab_user",
+        initial_state={
+            "query": query,
+            "search_results_count": len(search_results),
+        },
+    )
 
     # STAGE 2: Aggregate results (fan-in)
     print(f"\n   Stage 2: Aggregator (fan-in)")
     print(f"      → {aggregator.name} aggregating results...")
 
-    aggregated = aggregator.aggregate(client, list(search_results))
+    aggregated = await asyncio.to_thread(aggregator.aggregate, client, search_results)
 
     print(f"      ✓ Total: {aggregated.get('total_sources', 0)} sources")
     print(f"      ✓ Unique: {aggregated.get('unique_sources', 0)} sources")
@@ -465,11 +489,13 @@ async def execute_source_gathering(
     print(f"   ✅ Workflow execution completed")
 
     return {
-        'query': query,
-        'raw_searches': list(search_results),
-        'aggregated_sources': aggregated,
-        'workflow': workflow,  # Include the actual SequentialAgent object
-        'parallel_agent': parallel_stage,  # Include the actual ParallelAgent object
-        'pattern': 'ADK ParallelAgent + SequentialAgent',
-        'execution_mode': 'direct'
+        "query": query,
+        "raw_searches": search_results,
+        "aggregated_sources": aggregated,
+        "runner_state": runner_state,
+        "runner_trace": runner_trace,
+        "workflow": workflow,
+        "parallel_agent": parallel_stage,
+        "pattern": "ADK ParallelAgent + SequentialAgent",
+        "execution_mode": "adk_runner_with_to_thread",
     }

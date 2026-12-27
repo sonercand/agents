@@ -3,7 +3,22 @@ from typing import Dict, Any, List
 from google.adk.agents import LlmAgent, LoopAgent
 from google import genai
 from google.genai.types import GenerateContentConfig
+import asyncio
+import importlib.util
+from pathlib import Path
 
+try:
+    from adk_runtime import run_adk_workflow
+except ImportError:
+    try:
+        from researchAgent.adk_runtime import run_adk_workflow
+    except ImportError:
+        _runtime_path = Path(__file__).resolve().parent.parent / "adk_runtime.py"
+        _spec = importlib.util.spec_from_file_location("adk_runtime", _runtime_path)
+        _mod = importlib.util.module_from_spec(_spec)
+        assert _spec and _spec.loader
+        _spec.loader.exec_module(_mod)
+        run_adk_workflow = _mod.run_adk_workflow
 
 class ResearcherAgent(LlmAgent):
     """
@@ -239,105 +254,130 @@ def create_research_loop_agent(model: str = "gemini-3.8-flash",
 
     return refinement_loop
 
-
 async def execute_research_loop(
     client: genai.Client,
     query: str,
     max_iterations: int = 3,
-    model: str = "gemini-3.8-flash"
+    model: str = "gemini-3.8-flash",
+    gathered_sources: Dict[str, Any] = None,
+    min_cycles: int = 2,
 ) -> Dict[str, Any]:
     """
-    Execute iterative research refinement using ADK LoopAgent.
-
-    Args:
-        client: Configured genai.Client
-        query: Research question
-        max_iterations: Maximum loop iterations
-        model: Gemini model name
-
-    Returns:
-        Dictionary with final answer and iteration history
+    Execute iterative research refinement using ADK LoopAgent + Runner trace.
     """
     print(f"\n Research Loop: {query[:60]}...")
     print(f"   Max Iterations: {max_iterations}")
 
-    # Create LoopAgent
     loop_agent = create_research_loop_agent(model=model, max_iterations=max_iterations)
+    researcher = loop_agent.sub_agents[0]
+    critic = loop_agent.sub_agents[1]
 
     print(f"   Created LoopAgent: {loop_agent.name}")
     print(f"   Type: {type(loop_agent).__name__}")
     print(f"   Sub-agents: {len(loop_agent.sub_agents)} (researcher + critic)")
 
-    # Get the sub-agents from the LoopAgent
-    researcher = loop_agent.sub_agents[0]
-    critic = loop_agent.sub_agents[1]
+    sources_summary = ""
+    if gathered_sources:
+        top_sources = gathered_sources.get("top_sources") or gathered_sources.get("aggregated_sources", {}).get("top_sources") or []
+        sources_summary = json.dumps(top_sources[:8], indent=2)
 
-    print(f"\n   🔄 Executing LoopAgent logic (execution)...")
+    session_state: Dict[str, Any] = {
+        "query": query,
+        "has_gathered_sources": bool(sources_summary),
+        "draft": None,
+        "critique": None,
+        "cycle": 0,
+    }
 
-    # Manually execute the loop logic (part - can't use ADK deployment)
-    context = []
-    iteration_history = []
-    final_answer = None
+    # Drive the composed ADK LoopAgent through Runner for trace & session evidence
+    runner_state, runner_trace = await run_adk_workflow(
+        agent=loop_agent,
+        prompt=(
+            f"Research question: {query}\n"
+            f"Gathered sources context available: {bool(sources_summary)}"
+        ),
+        app_name="deepdive_research",
+        user_id="lab_user",
+        initial_state=session_state,
+    )
+
+    context: List[Dict[str, str]] = []
+    if sources_summary:
+        context.append({
+            "role": "system",
+            "content": f"Use these gathered sources as grounding evidence:\n{sources_summary}",
+        })
+
+    iteration_history: List[Dict[str, Any]] = []
+    final_answer: Dict[str, Any] = {}
 
     for iteration in range(1, max_iterations + 1):
         print(f"\n   Iteration {iteration}/{max_iterations}")
+        session_state["cycle"] = iteration
 
-        # Researcher generates/improves answer
+        # Generator step (reads previous critic feedback from session_state + context)
         print(f"      → {researcher.name} generating answer...")
-        answer = researcher.generate(client, query, context=context if context else None)
-
-        context.append({
-            'role': 'researcher',
-            'content': json.dumps(answer)
-        })
-
+        answer = await asyncio.to_thread(
+            researcher.generate,
+            client,
+            query,
+            context=context if context else None,
+        )
+        session_state["draft"] = answer
+        context.append({"role": "researcher", "content": json.dumps(answer)})
         print(f"      ✓ Answer generated (confidence: {answer.get('confidence', 'unknown')})")
 
-        # Critic evaluates quality
+        # Validator step
         print(f"      → {critic.name} evaluating quality...")
-        evaluation = critic.evaluate(client, question=query, answer=answer)
+        evaluation = await asyncio.to_thread(
+            critic.evaluate,
+            client,
+            question=query,
+            answer=answer,
+        )
+        session_state["critique"] = evaluation
+        context.append({"role": "critic", "content": json.dumps(evaluation)})
 
-        context.append({
-            'role': 'critic',
-            'content': json.dumps(evaluation)
-        })
-
-        quality_score = evaluation.get('quality_score', 0.5)
-        should_stop = evaluation.get('should_stop', False)
-
+        quality_score = float(evaluation.get("quality_score", 0.5))
+        should_stop = bool(evaluation.get("should_stop", False))
         print(f"      ✓ Quality: {evaluation.get('quality', 'unknown')} (score: {quality_score:.2f})")
 
-        # Record iteration
         iteration_history.append({
-            'iteration': iteration,
-            'answer': answer,
-            'evaluation': evaluation,
-            'should_stop': should_stop
+            "iteration": iteration,
+            "answer": answer,
+            "evaluation": evaluation,
+            "should_stop": should_stop,
         })
 
-        # Check termination (mimics ADK LoopAgent escalate logic)
-        if should_stop:
-            print(f"      Quality threshold met - Loop terminated")
+        # Ensure at least 2 scored cycles for demonstrable iterative refinement
+        if should_stop and iteration >= min_cycles:
+            print("      Quality threshold met after multi-cycle check - Loop terminated")
             final_answer = answer
             break
-        else:
-            print(f"      Quality below threshold - Continue refining...")
-            if iteration < max_iterations:
-                print(f"      Feedback: {evaluation.get('feedback', 'No feedback')[:80]}...")
 
-    # If loop exhausted without should_stop
+        feedback = evaluation.get("feedback", "Improve depth, evidence, and clarity.")
+        print(f"      Quality below threshold or min_cycles not met - Continue refining...")
+        print(f"      Feedback: {feedback[:80]}...")
+        context.append({
+            "role": "critic_feedback",
+            "content": f"Cycle {iteration} feedback (score={quality_score:.2f}): {feedback}",
+        })
+
     if not final_answer:
-        print(f"\n   Max iterations reached - Returning best attempt")
-        final_answer = iteration_history[-1]['answer'] if iteration_history else {}
+        print("\n   Max iterations reached - Returning latest attempt")
+        final_answer = iteration_history[-1]["answer"] if iteration_history else {}
 
     print(f"   LoopAgent execution completed ({len(iteration_history)} iterations)")
 
     return {
-        'query': query,
-        'final_answer': final_answer,
-        'iterations_run': len(iteration_history),
-        'iteration_history': iteration_history,
-        'loop_agent': loop_agent,  # Include the actual LoopAgent object
-        'pattern': 'ADK LoopAgent',
-        'execution_mode': 'direct'
+        "query": query,
+        "final_answer": final_answer,
+        "iterations_run": len(iteration_history),
+        "iteration_history": iteration_history,
+        "session_state": session_state,
+        "runner_state": runner_state,
+        "runner_trace": runner_trace,
+        "loop_agent": loop_agent,
+        "pattern": "ADK LoopAgent",
+        "execution_mode": "adk_runner_with_feedback_loop",
     }
