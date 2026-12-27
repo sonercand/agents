@@ -5,13 +5,18 @@
 ![Project DeepDive 7-Stage ADK Architecture](docs/projectDiagram.webp)
 A hands-on project demonstrating **agentic AI workflow patterns** using **Google's Agent Development Kit (ADK)**.
 
+## Prerequisites & Setup
+
+1. Activate your Python virtual environment from the `agents/` directory:
+   ```bash
+   source venv/bin/activate
 
 ## Testing Your Implementation
 
 ### Run the Complete Workflow
 
 ```bash
-python main.py
+python researchAgent/main.py
 ```
 
 ### Test with Custom Research Queries
@@ -32,3 +37,7 @@ If your implementation is correct, you should see:
 3. LLM output from Gemini
 4. Performance evaluation metrics displayed
 5. A generated `research_report.md` file with comprehensive findings
+### Notes
+1. End-to-end runs can take several minutes (~180-200s) due to synchronous generate_content calls inside parallel source gathering and aggregation.
+
+2. Minor reporting quirks to keep in mind around the closing execution summary/methodology section.

@@ -180,7 +180,7 @@ async def execute_research_workflow(
     # ========================================================================
     # STAGE 7: Performance Evaluation
     # ========================================================================
-    # TODO 8: Track workflow performance metrics 
+    
     #
     # Instantiate PerformanceEvaluator and record the workflow results.
     #
@@ -195,14 +195,29 @@ async def execute_research_workflow(
     print("STAGE 7: Performance Evaluation")
     print("-"*80)
 
-    # TODO 8: Implement performance evaluation here
-    # Replace the None values below with actual implementation
+   
+    execution_time = time.time() - start_time
+    evaluator = PerformanceEvaluator()
+    aggregated_sources = (sources or {}).get("aggregated_sources") or {}
+    quality_score = (
+        (research or {}).get("quality_score")
+        or (research or {}).get("final_quality_score")
+        or (fact_check or {}).get("credibility_score")
+        or 0.0
+    )
+    evaluator.evaluate_query_result(
+        result={
+            "quality_score": quality_score,
+            "sources_found": aggregated_sources.get("total_sources", 0),
+            "iterations": (research or {}).get("iterations_run", 1),
+            "fact_checks": len((fact_check or {}).get("verified_claims", [])),
+            "citations_count": (citations or {}).get("total_citations", 0),
+            },
+        processing_time=execution_time,
+    )
+    performance_summary = evaluator.analyze_performance() # REPLACE: Get performance summary after recording metrics
 
-    execution_time = None  # REPLACE: Calculate execution time
-    evaluator = None       # REPLACE: Create PerformanceEvaluator instance
-    performance_summary = None  # REPLACE: Get performance summary after recording metrics
-
-    # This section will work once you complete TODO 8
+    
     if execution_time and evaluator and performance_summary:
         print(f"   ✓ Execution Time: {execution_time:.2f}s")
         print(f"   ✓ Performance Score: {performance_summary['performance_score']:.2f}")
@@ -220,7 +235,7 @@ async def execute_research_workflow(
             'evaluator': evaluator
         }
     else:
-        print(f"   ⚠️  Performance evaluation not implemented (complete TODO 8)")
+        print(f"   ⚠️  Performance evaluation not implemented ")
         workflow_results['stage_7_performance'] = None
 
     return workflow_results

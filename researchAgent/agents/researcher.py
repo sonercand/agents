@@ -219,21 +219,23 @@ def create_research_loop_agent(model: str = "gemini-3.8-flash",
     Returns:
         LoopAgent configured for research refinement
     """
-    # TODO 1: Create the two agents for the LoopAgent
-    #
+    
     # Create the generator and validator agents:
     # - ResearcherAgent: The generator that creates/improves answers
     # - ResearchCriticAgent: The validator that evaluates quality
 
-    researcher = None  # REPLACE: Create ResearcherAgent here
-    critic = None      # REPLACE: Create ResearchCriticAgent here
+    researcher = ResearcherAgent(model=model) # REPLACE: Create ResearcherAgent here
+    critic = ResearchCriticAgent(model=model)      # REPLACE: Create ResearchCriticAgent here
 
-    # TODO 2: Compose agents into LoopAgent
-    #
+    
     # Create a LoopAgent that will run the researcher and critic iteratively.
     #
 
-    refinement_loop = None  # REPLACE: Create LoopAgent here
+    refinement_loop = LoopAgent(
+        name="research_refinement_loop",
+        sub_agents=[researcher,critic],
+        max_iterations=max_iterations
+    )  
 
     return refinement_loop
 

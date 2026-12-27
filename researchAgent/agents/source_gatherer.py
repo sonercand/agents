@@ -1,10 +1,11 @@
 import json
 import asyncio
+import time
 from typing import Dict, Any, List
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
 from google import genai
 from google.genai.types import GenerateContentConfig
-
+from google.adk.models.base_llm import BaseLlm
 
 class WebSearchAgent(LlmAgent):
     """Simulates web search using LLM (ADK LlmAgent)."""
@@ -49,15 +50,22 @@ Output format (JSON):
     def search(self, client: genai.Client, query: str) -> Dict[str, Any]:
         """Execute search using direct genai.Client call (execution)."""
         prompt = f"{self.instruction}\n\nuser: Search query: {query}\n\nGenerate realistic web search results for this query."
-
+        model_name = (
+            self.model.model
+            if isinstance(self.model, BaseLlm) and getattr(self.model, "model", None)
+            else (self.model if isinstance(self.model, str) else "gemini-3.8-flash")
+        )
         response = client.models.generate_content(
-            model=self.model,
+            model=model_name,
             contents=prompt,
             config=self.generate_content_config
         )
 
         try:
-            result = json.loads(response.text)
+            raw_text = response.text
+            if not raw_text:
+                raise json.JSONDecodeError("Empty response text", "", 0)
+            result = json.loads(raw_text)
             result['_metadata'] = {
                 'agent': self.name,
                 'source_type': 'web',
@@ -119,15 +127,22 @@ Output format (JSON):
     def search(self, client: genai.Client, query: str) -> Dict[str, Any]:
         """Execute search using direct genai.Client call (execution)."""
         prompt = f"{self.instruction}\n\nuser: Search query: {query}\n\nGenerate realistic arXiv papers for this query."
-
+        model_name = (
+                    self.model.model
+                    if isinstance(self.model, BaseLlm) and getattr(self.model, "model", None)
+                    else (self.model if isinstance(self.model, str) else "gemini-3.8-flash")
+                )
         response = client.models.generate_content(
-            model=self.model,
+            model=model_name,
             contents=prompt,
             config=self.generate_content_config
         )
 
         try:
-            result = json.loads(response.text)
+            raw_text = response.text
+            if not raw_text:
+                raise json.JSONDecodeError("Empty response text", "", 0)
+            result = json.loads(raw_text)
             result['_metadata'] = {
                 'agent': self.name,
                 'source_type': 'arxiv',
@@ -191,29 +206,52 @@ Output format (JSON):
     def search(self, client: genai.Client, query: str) -> Dict[str, Any]:
         """Execute search using direct genai.Client call (execution)."""
         prompt = f"{self.instruction}\n\nuser: Search query: {query}\n\nGenerate realistic Google Scholar results for this query."
+        last_error = "json_parse_error"
+        model_name = (
+                            self.model.model
+                            if isinstance(self.model, BaseLlm) and getattr(self.model, "model", None)
+                            else (self.model if isinstance(self.model, str) else "gemini-3.8-flash")
+                        )
+        for attempt in range(3):
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=self.generate_content_config,
+            )
+            raw = (response.text or "").strip()
+            if raw.startswith("```"):
+                raw = raw.strip("`")
+                if raw.startswith("json"):
+                    raw = raw[4:].strip()
 
-        response = client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            config=self.generate_content_config
-        )
+            try:
+                result = json.loads(raw)
+                results = result.get("results") or []
+                result["results"] = results
+                result.setdefault("total_found", len(results))
+                result["_metadata"] = {
+                    "agent": self.name,
+                    "source_type": "arxiv",
+                    "execution": "direct_genai_client",
+                    "attempts": attempt + 1,
+                }
+                return result
+            except (json.JSONDecodeError, TypeError) as exc:
+                last_error = f"json_parse_error: {exc}"
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
 
-        try:
-            result = json.loads(response.text)
-            result['_metadata'] = {
-                'agent': self.name,
-                'source_type': 'scholar',
-                'execution': 'direct_genai_client'
-            }
-            return result
-        except json.JSONDecodeError:
-            return {
-                'source_type': 'scholar',
-                'results': [],
-                'total_found': 0,
-                'search_time': 0.0,
-                '_metadata': {'agent': self.name, 'error': 'json_parse_error'}
-            }
+        return {
+            "source_type": "arxiv",
+            "results": [],
+            "total_found": 0,
+            "search_time": 0.0,
+            "_metadata": {
+                "agent": self.name,
+                "error": last_error,
+                "attempts": 3,
+            },
+        }
 
 
 class SourceAggregatorAgent(LlmAgent):
@@ -271,15 +309,22 @@ Select the top 10-15 most relevant sources."""
 user: Please aggregate these search results:
 
 {json.dumps(search_results, indent=2)}"""
-
+        model_name = (
+                            self.model.model
+                            if isinstance(self.model, BaseLlm) and getattr(self.model, "model", None)
+                            else (self.model if isinstance(self.model, str) else "gemini-3.8-flash")
+                        )
         response = client.models.generate_content(
-            model=self.model,
+            model=model_name,
             contents=prompt,
             config=self.generate_content_config
         )
 
         try:
-            result = json.loads(response.text)
+            raw_text = response.text
+            if not raw_text:
+                raise json.JSONDecodeError("Empty response text", "", 0)
+            result = json.loads(raw_text)
             result['_metadata'] = {
                 'agent': self.name,
                 'execution': 'direct_genai_client',
@@ -314,8 +359,7 @@ def create_source_gathering_workflow(model: str = "gemini-3.8-flash") -> Sequent
     scholar_search = ScholarSearchAgent(model=model)
     aggregator = SourceAggregatorAgent(model=model)
 
-    # TODO 3: Create ParallelAgent for concurrent searches
-    #
+    
     # Create a ParallelAgent that runs all three search agents concurrently.
     # This is the "fan-out" part of the fan-out/fan-in pattern.
     parallel_searches = ParallelAgent(
@@ -323,8 +367,7 @@ def create_source_gathering_workflow(model: str = "gemini-3.8-flash") -> Sequent
         sub_agents=[web_search,arxiv_search,scholar_search]
     )
 
-    # TODO 4: Wrap with SequentialAgent
-    #
+   
     # Create a SequentialAgent that orchestrates the workflow:
     # 1. First runs the ParallelAgent (fan-out: all searches run concurrently)
     # 2. Then runs the aggregator (fan-in: combines all results)
