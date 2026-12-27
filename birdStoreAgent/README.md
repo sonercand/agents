@@ -114,7 +114,7 @@ Verification is performed end-to-end in a **single `adk web` session**. Expand t
 - `screenshots/06_additional.png`
 - `screenshots/07_additional.png`
 
-Screenshots should show the same session ID across the conversation and expanded tool details.
+
 
 ## Model and Quota Notes
 
