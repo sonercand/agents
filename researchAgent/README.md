@@ -40,7 +40,10 @@ Performance Evaluation:
    ✓ Health Status: excellent
    ✓ Queries Processed: 1
 
-
+### Screenshots
+![1](docs/screenshot1.png)
+![2](docs/screenshot2.png)
+![3](docs/screenshot3.png)
 ### Expected Output
 
 If your implementation is correct, you should see:
