@@ -9,7 +9,8 @@ A hands-on project demonstrating **agentic AI workflow patterns** using **Google
 
 1. Activate your Python virtual environment from the `agents/` directory:
    ```bash
-   source venv/bin/activate
+   source venv/bin/activate 
+   ```
 
 ## Testing Your Implementation
 
