@@ -22,11 +22,23 @@ python researchAgent/main.py
 ### Test with Custom Research Queries
 
 ```bash
-export RESEARCH_QUERY="What are the smartest birds on the planet?"
-python main.py
-```
+export RESEARCH_QUERY="How do mRNA vaccines work?"
+python researchAgent/main.py"
 
-Or edit the `queries` list in `main.py` to add your own research topics.
+```
+### Observed Run Metrics
+Workflow Metrics:
+   • Total Stages: 6
+   • Research Iterations: 1
+   • Sources Found: 18
+   • Credibility Score: 0.99
+   • Citations: 10
+Performance Evaluation:
+   ✓ Execution Time: 164.95s
+   ✓ Performance Score: 0.99
+   ✓ Health Status: excellent
+   ✓ Queries Processed: 1
+
 
 ### Expected Output
 
