@@ -65,23 +65,31 @@ async def execute_research_workflow(
     domain_classifier = DomainClassifierAgent(model=model)
     classification = domain_classifier.classify(client=client, query=query)
     repeat_classification = domain_classifier.classify(client=client, query=query)
+    initial_domain = classification.get("domain", "unknown")
+    initial_confidence = float(classification.get("confidence", 0.0) or 0.0)
+    repeated_domain = repeat_classification.get("domain", "unknown")
+    repeated_confidence = float(repeat_classification.get("confidence", 0.0) or 0.0)
 
     router_consistent = (
-        classification.get("domain") == repeat_classification.get("domain")
+        initial_domain == repeated_domain
         and classification.get("complexity") == repeat_classification.get("complexity")
     )
 
-    print(f"   ✓ Domain: {classification.get('domain', 'unknown')}")
-    print(f"   ✓ Confidence: {classification.get('confidence', 0):.2f}")
+    print(f"   ✓ Domain: {initial_domain}")
+    print(f"   ✓ Confidence: {initial_confidence:.2f}")
     print(f"   ✓ Complexity: {classification.get('complexity', 'unknown')}")
     print(f"   ✓ Recommended sources: {', '.join(classification.get('recommended_sources', []))}")
     print(
-        f"   ✓ Repeatability Check: domain={repeat_classification.get('domain', 'unknown')}, "
+        f"   ✓ Repeatability Check: domain={repeated_domain}, "
+        f"confidence={initial_confidence:.2f} -> {repeated_confidence:.2f}, "
         f"consistent={router_consistent}"
     )
 
     classification["_repeatability"] = {
-        "repeated_domain": repeat_classification.get("domain"),
+        "initial_domain": initial_domain,
+        "initial_confidence": initial_confidence,
+        "repeated_domain": repeated_domain,
+        "repeated_confidence": repeated_confidence,
         "repeated_complexity": repeat_classification.get("complexity"),
         "consistent": router_consistent,
     }

@@ -41,7 +41,7 @@ STAGE 1: Domain Classification
    ✓ Confidence: 0.95
    ✓ Complexity: medium
    ✓ Recommended sources: pubmed, scholar, web
-   ✓ Repeatability Check: domain=medicine, consistent=True
+   ✓ Repeatability Check: domain=medicine, confidence=0.95 -> 0.95, consistent=True
 
 --------------------------------------------------------------------------------
 STAGE 2: Source Gathering
@@ -62,14 +62,14 @@ STAGE 2: Source Gathering
    Stage 1: ParallelAgent (fan-out)
       → [START] web_search (t+0.00s)
       → [START] arxiv_search (t+0.00s)
-      → [START] scholar_search (t+0.01s)
-      ✓ [DONE]  arxiv_search (t+13.83s): 6 sources
-      ✓ [DONE]  scholar_search (t+13.83s): 6 sources
-      ✓ [DONE]  web_search (t+17.32s): 6 sources
-   TRACE [t+ 11.12s] author=scholar_search final=True state_keys=[]
-   TRACE [t+ 12.15s] author=web_search final=True state_keys=[]
-   TRACE [t+ 22.29s] author=arxiv_search final=True state_keys=[]
-   TRACE [t+ 49.02s] author=source_aggregator final=True state_keys=[]
+      → [START] scholar_search (t+0.00s)
+      ✓ [DONE]  scholar_search (t+11.87s): 6 sources
+      ✓ [DONE]  arxiv_search (t+17.92s): 6 sources
+      ✓ [DONE]  web_search (t+22.41s): 6 sources
+   TRACE [t+ 10.61s] author=web_search final=True state_keys=[]
+   TRACE [t+ 13.64s] author=arxiv_search final=True state_keys=[]
+   TRACE [t+ 16.76s] author=scholar_search final=True state_keys=[]
+   TRACE [t+ 32.37s] author=source_aggregator final=True state_keys=[]
 
    Stage 2: Aggregator (fan-in)
       → source_aggregator aggregating results...
@@ -87,12 +87,12 @@ STAGE 3: Research Refinement
    Created LoopAgent: research_refinement_loop
    Type: LoopAgent
    Sub-agents: 2 (researcher + critic)
-   TRACE [t+ 12.18s] author=researcher final=True state_keys=[]
-   TRACE [t+ 17.63s] author=critic final=True state_keys=[]
-   TRACE [t+ 27.03s] author=researcher final=True state_keys=[]
-   TRACE [t+ 30.21s] author=critic final=True state_keys=[]
-   TRACE [t+ 41.68s] author=researcher final=True state_keys=[]
-   TRACE [t+ 46.07s] author=critic final=True state_keys=[]
+   TRACE [t+  9.93s] author=researcher final=True state_keys=[]
+   TRACE [t+ 18.53s] author=critic final=True state_keys=[]
+   TRACE [t+ 31.23s] author=researcher final=True state_keys=[]
+   TRACE [t+ 35.33s] author=critic final=True state_keys=[]
+   TRACE [t+ 47.00s] author=researcher final=True state_keys=[]
+   TRACE [t+ 60.13s] author=critic final=True state_keys=[]
 
    Iteration 1/3
       → researcher generating answer...
@@ -100,7 +100,7 @@ STAGE 3: Research Refinement
       → critic evaluating quality...
       ✓ Quality: excellent (score: 0.96)
       Quality below threshold or min_cycles not met - Continue refining...
-      Feedback: The response is comprehensive, scientifically accurate, and exceptionally well-s...
+      Feedback: The explanation is exceptionally thorough, accurate, and well-structured. It cov...
 
    Iteration 2/3
       → researcher generating answer...
@@ -113,15 +113,15 @@ STAGE 3: Research Refinement
 --------------------------------------------------------------------------------
 STAGE 4: Fact Checking (LlmAgent)
 --------------------------------------------------------------------------------
-   ✓ Credibility Score: 0.98
+   ✓ Credibility Score: 0.99
    ✓ Verified Claims: 6
-   ✓ Questionable Claims: 1
+   ✓ Questionable Claims: 0
 
 --------------------------------------------------------------------------------
 STAGE 5: Synthesis (LlmAgent)
 --------------------------------------------------------------------------------
    ✓ Synthesis completed
-   ✓ Key Insights: 4
+   ✓ Key Insights: 3
    ✓ Themes: 4
    ✓ Coherence Score: 0.98
 
@@ -143,7 +143,7 @@ WORKFLOW COMPLETED
    • Domain: medicine
    • Sources Found: 18
    • Research Iterations: 2
-   • Credibility Score: 0.98
+   • Credibility Score: 0.99
    • Citations: 10
 
   Execution Method:
@@ -155,8 +155,8 @@ WORKFLOW COMPLETED
 --------------------------------------------------------------------------------
 STAGE 7: Performance Evaluation
 --------------------------------------------------------------------------------
-   ✓ Execution Time: 223.32s
-   ✓ Performance Score: 0.98
+   ✓ Execution Time: 204.74s
+   ✓ Performance Score: 0.99
    ✓ Health Status: excellent
    ✓ Queries Processed: 1
    ⚠️  Bottlenecks Identified:
@@ -173,10 +173,10 @@ RESEARCH REPORT PREVIEW
 # Research Report: How do mRNA vaccines work?
 
 ## Executive Summary
-mRNA vaccines utilize lipid nanoparticle-encapsulated modified transcripts to direct transient, purely cytosolic antigen translation without nuclear entry or genomic risk. This process provokes a synchronized, dual-arm immune response through MHC Class I and II pathways before the synthetic RNA is naturally degraded by cellular ribonucleases.
+mRNA vaccines utilize ionizable lipid nanoparticles to deliver modified, non-integrating transcripts into host cytoplasm, safely orchestrating dual-arm adaptive cellular and humoral immunity while naturally undergoing rapid enzymatic degradation.
 
 **Domain:** medicine
-**Credibility Score:** 0.98/1.00
+**Credibility Score:** 0.99/1.00
 **Sources Consulted:** 18
 **Research Iterations:** 2
 
@@ -184,11 +184,13 @@ mRNA vaccines utilize lipid nanoparticle-encapsulated modified transcripts to di
 
 ## Research Findings
 
-mRNA vaccines represent an advanced biotechnology platform that utilizes synthetic, chemically modified messenger RNA transcripts encapsulated within ionizable lipid nanoparticles (LNPs) to instruct host cells to transiently express target viral antigens. Extracellular unprotected single-stranded RNA is inherently susceptible to rapid enzymatic degradation by ribonucleases and can trigger premature pattern-recognition clearance. To counteract these barriers, synthetic transcripts incorporate modified nucleosides—specifically N1-methylpseudouridine—and are packaged within ionizable LNPs. Upon administration, these nanoparticles protect the nucleic acid cargo and mediate cellular uptake via endocytosis across somatic cells and professional antigen-presenting cells (APCs). Acidification within the endosomal compartment prompts phase changes in the ionizable lipids, facilitating endosomal membrane disruption and the release of intact mRNA directly into the host cell cytoplasm.
+Messenger RNA (mRNA) vaccines represent an advanced paradigm in prophylactic immunology, functioning through the transient delivery of synthetic genetic instructions that direct host cellular machinery to synthesize defined viral antigens. To bypass biological barriers and enzymatic degradation by extracellular ribonucleases, the mRNA transcript is encapsulated within engineered ionizable lipid nanoparticles (LNPs). Following intramuscular administration, these LNPs mediate cellular uptake primarily into myocytes and resident professional antigen-presenting cells (APCs) via endocytosis, subsequently facilitating endosomal membrane destabilization to release the intact payload directly into the cytosol.
 
-A foundational characteristic of the mRNA platform is its strict spatial restriction to the cytoplasm. The delivered transcripts lack nuclear localization signaling sequences, precluding entry across the nuclear membrane and entirely eliminating the biological potential for integration into host genomic DNA. Once delivered to the cytosol, endogenous host ribosomes recognize and translate the mRNA into the specified viral antigen. Because translation relies 
+To ensure adequate translation kinetics, the synthetic platform employs modified nucleosides—specifically substituting standard uridine with N1-methylpseudouridine. This chemical modification mitigates the activation of innate intracellular pattern recognition receptors, such as Toll-like receptors 7 and 8 (TLR7/TLR8), which would otherwise precipitate premature transcript degradation. In the cytoplasm, endogenous ribosomes translate the transcript into target viral immunogens, such as viral surface glycoproteins. Crucially, translation remains strictly restricted to the cytoplasm; because the transcript lacks nuclear localization signals and reverse transcriptase machinery, it cannot enter the cell nucleus or integrate into host genomic DNA.
 
-... (report continues, total 9421 characters)
+The synthesized antigens elicit a coordinated, biphasic adaptive immune cascade t
+
+... (report continues, total 7672 characters)
 
 Full report saved to: /Users/soner/Documents/projects/adkTest/agents/researchAgent/research_report.md
 
@@ -197,10 +199,10 @@ EXECUTION SUMMARY
 ================================================================================
 
   Workflow Metrics:
-   • Total Stages: 6
+   • Total Stages: 7
    • Research Iterations: 2
    • Sources Found: 18
-   • Credibility Score: 0.98
+   • Credibility Score: 0.99
    • Citations: 10
 
  Execution successful!
