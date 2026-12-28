@@ -1,0 +1,12 @@
+{
+  "name": "manager",
+  "url": "http://localhost:8000/a2a/manager",
+  "description": "Front-door banking assistant that answers general bank questions directly and routes deposit and loan requests to specialized agents over A2A.",
+  "skills": [
+    {
+      "id": "banking-routing-and-faq",
+      "name": "General Banking & Agent Routing",
+      "description": "Answers general bank questions (hours, contact info, services) and delegates deposit account and loan inquiries to the deposit and loan agents without forcing manual transfers."
+    }
+  ]
+}
