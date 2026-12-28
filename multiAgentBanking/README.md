@@ -75,7 +75,27 @@ toolbox \
   --configs "multiAgentBanking/loan/tools.yaml" \
   --port 5001
 ```
-
+### test all running
+1. toolbox
+```bash
+ set -a && source multiAgentBanking/.env && set +a
+toolbox \
+  --configs "multiAgentBanking/deposit/tools.yaml" \
+  --configs "multiAgentBanking/loan/tools.yaml" \
+  --port 5001
+```
+2. adk
+```bash
+set -a && source multiAgentBanking/.env && set +a
+adk web --a2a multiAgentBanking
+```
+3. run some tests
+```bash
+ python multiAgentBanking/testing/bin/a2a.py --url http://localhost:8000/a2a/manager --card
+python multiAgentBanking/testing/bin/a2a.py --url http://localhost:8000/a2a/manager --prompt "What are the active loans for customer 1?"
+python multiAgentBanking/testing/bin/a2a.py --url http://localhost:8000/a2a/manager --prompt "What is in customer 1's vacation account?"
+python multiAgentBanking/testing/bin/a2a.py --url http://localhost:8000/a2a/manager --prompt "What are your branch hours?"
+```
 ### Dependencies
 
 ```
