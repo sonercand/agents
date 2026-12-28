@@ -1,0 +1,71 @@
+sources:
+  loan:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: 3306
+    database: bank
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+
+tools:
+  list-loans:
+    kind: mysql-sql
+    source: loan
+    description: List loans and loan types for a customer.
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID to list loans for.
+    statement: |
+      SELECT id, loan_type, origination_date, amount, outstanding_balance, terms, monthly_payment, next_payment_date
+      FROM loans
+      WHERE customer_id = ?
+      ORDER BY id;
+
+  get-loan-balance:
+    kind: mysql-sql
+    source: loan
+    description: Return the outstanding balance and details for a specifically named loan type (e.g., auto or personal).
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the loan.
+      - name: loan_type
+        type: string
+        description: Loan type such as auto or personal.
+    statement: |
+      SELECT id, loan_type, outstanding_balance, amount, terms, monthly_payment, next_payment_date
+      FROM loans
+      WHERE customer_id = ?
+        AND LOWER(loan_type) = LOWER(?);
+
+  get-total-loan-balance:
+    kind: mysql-sql
+    source: loan
+    description: Return the total outstanding balance across all loans for a customer.
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the loans.
+    statement: |
+      SELECT COALESCE(SUM(outstanding_balance), 0) AS total_outstanding_balance
+      FROM loans
+      WHERE customer_id = ?;
+
+  get-next-payment-date:
+    kind: mysql-sql
+    source: loan
+    description: Return the next payment date and monthly payment for a customer's loan(s), optionally filtered by loan type.
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the loans.
+      - name: loan_type
+        type: string
+        description: Loan type such as auto or personal.
+    statement: |
+      SELECT loan_type, next_payment_date, monthly_payment, outstanding_balance
+      FROM loans
+      WHERE customer_id = ?
+        AND LOWER(loan_type) = LOWER(?)
+      ORDER BY next_payment_date ASC;

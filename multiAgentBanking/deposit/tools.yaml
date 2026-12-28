@@ -1,0 +1,75 @@
+sources:
+  deposit:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: 3306
+    database: bank
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+
+tools:
+  list-accounts:
+    kind: mysql-sql
+    source: deposit
+    description: List deposit accounts and account types for a customer.
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID to list accounts for.
+    statement: |
+      SELECT id, account_type
+      FROM accounts
+      WHERE customer_id = ?
+      ORDER BY id;
+
+  get-account-balance:
+    kind: mysql-sql
+    source: deposit
+    description: Return the balance for a specifically named deposit account type (e.g., primary or vacation).
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the account.
+      - name: account_type
+        type: string
+        description: Deposit account type such as primary or vacation.
+    statement: |
+      SELECT account_type, balance
+      FROM accounts
+      WHERE customer_id = ?
+        AND LOWER(account_type) = LOWER(?);
+
+  get-recent-transactions:
+    kind: mysql-sql
+    source: deposit
+    description: Return the most recent transactions for a customer, optionally filtered by account type.
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the accounts.
+      - name: limit
+        type: integer
+        description: Maximum number of transactions to return.
+    statement: |
+      SELECT t.id, a.account_type, t.transaction_date, t.amount, t.description
+      FROM transactions t
+      JOIN accounts a ON t.account_id = a.id
+      WHERE a.customer_id = ?
+      ORDER BY t.transaction_date DESC, t.id DESC
+      LIMIT ?;
+
+  check-minimum-balance:
+    kind: mysql-sql
+    source: deposit
+    description: Return true if the sum of all deposit account balances for the customer is greater than the given threshold, otherwise false.
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the accounts.
+      - name: min_balance
+        type: float
+        description: Minimum combined deposit balance threshold to compare against.
+    statement: |
+      SELECT COALESCE(SUM(balance), 0) > ? AS above_minimum
+      FROM accounts
+      WHERE customer_id = ?;
