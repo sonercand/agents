@@ -1,6 +1,6 @@
 ## System Architecture
 
-![Multi-Agent Banking System Architecture](documents/architecture.png)
+![Multi-Agent Banking System Architecture](documents/architecture.jpeg)
 # Project Title
 
 Project description goes here.
