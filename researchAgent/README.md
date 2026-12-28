@@ -23,8 +23,10 @@ python researchAgent/main.py
 ### Test with Custom Research Queries
 
 ```bash
-export RESEARCH_QUERY="How do mRNA vaccines work?"
-python researchAgent/main.py"
+RESEARCH_QUERY="How do mRNA vaccines work?" \
+PYTHONPATH=.:./researchAgent \
+PYTHONUNBUFFERED=1 \
+python -u researchAgent/main.py 2>&1 | tee researchAgent/adk_run.log
 
 ```
 ### Observed Run Metrics
