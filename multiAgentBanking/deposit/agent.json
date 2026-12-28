@@ -1,0 +1,12 @@
+{
+  "name": "deposit",
+  "url": "http://localhost:8000/a2a/deposit",
+  "description": "Deposit account specialist for listing accounts, checking balances for specific accounts, viewing recent transactions, and running a boolean minimum-balance check.",
+  "skills": [
+    {
+      "id": "deposit-account-queries",
+      "name": "Deposit Account Queries",
+      "description": "Lists deposit accounts, returns balances for a specific account type, retrieves recent transactions, and checks whether total deposits exceed a target amount without revealing total balance."
+    }
+  ]
+}

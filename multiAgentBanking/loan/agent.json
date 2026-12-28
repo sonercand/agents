@@ -1,0 +1,14 @@
+{
+  "name": "loan",
+  "description": "Loan account specialist for listing loans, checking individual and total loan balances, and viewing next payment dates.",
+  "url": "http://localhost:8000/a2a/loan",
+  "protocolVersion": "0.3.0",
+  "skills": [
+    {
+      "id": "loan-account-queries",
+      "name": "Loan Account Queries",
+      "description": "Lists customer loans, returns individual or total loan balances, and retrieves next payment dates.",
+      "tags": ["loans", "read-only"]
+    }
+  ]
+}
