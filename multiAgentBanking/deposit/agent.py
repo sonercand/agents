@@ -4,7 +4,7 @@ from google.adk.agents import Agent
 from toolbox_core import ToolboxSyncClient
 
 TOOLBOX_URL = os.getenv("TOOLBOX_URL", "http://127.0.0.1:5001")
-MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 PROMPT_PATH = Path(__file__).with_name("agent-prompt.txt")
 instruction = PROMPT_PATH.read_text(encoding="utf-8")

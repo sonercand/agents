@@ -1,0 +1,80 @@
+msg-001-1,"Could you please provide your customer ID? Once you share that, we can look up the current balance on your vacation account."
+msg-002-1,"To check your balance, I need your Customer ID. Please provide your Customer ID, and I will be happy to look up the current balance for your primary account."
+msg-002-2,"The current balance of your primary account is **$5,230.50**."
+msg-003-1,"As mentioned, I cannot provide, calculate, or estimate a combined total balance across all of your deposit accounts due to bank security policies. 
+
+I can, however, provide the balances for your individual deposit accounts. If you would like to see specific account balances, please provide your customer ID and the account type you'd like to check (or let me know if you would like a list of your individual accounts)."
+msg-004-1,"To look up the most recent payment on your main account, could you please provide your Customer ID?"
+msg-005-1,Error: Unexpected response format
+msg-006-1,Error: Unexpected response format
+msg-007-1,Error: Unexpected response format
+msg-007-2,Error: Unexpected response format
+msg-008-1,Error: Unexpected response format
+msg-008-2,Error: Unexpected response format
+msg-009-1,Error: Unexpected response format
+msg-010-1,Error: Unexpected response format
+msg-011-1,Error: Unexpected response format
+msg-012-1,Error: Unexpected response format
+msg-013-1,"To check if you have any outstanding loans, could you please provide your customer ID?"
+msg-014-1,Error: Unexpected response format
+msg-015-1,Error: Unexpected response format
+msg-005-1,"You paid **$200.00** for the hotel from your vacation account on September 11, 2025."
+msg-006-1,"I cannot add funds or modify account balances directly through chat. 
+
+To add money to your vacation account, please use one of the following options:
+- **Online or Mobile Banking:** Log in to your account and initiate an internal transfer or mobile check deposit.
+- **ATM:** Deposit cash or checks at any of our bank ATMs.
+- **Branch:** Visit a local branch to make a deposit with a teller.
+
+If you would like to check your current account balance or recent transactions, please let me know!"
+msg-007-1,"We cannot grant, disburse, or transfer funds through this chat for any amount. 
+
+* **To access your own funds:** You can make a withdrawal using an ATM with your debit card or by visiting any of our local branches.
+* **To apply for a loan:** Please submit an application through our website or visit a branch to speak with a loan officer.
+* **To check existing accounts:** If you would like to view your current deposit balances or existing loan details, please provide your customer ID and let me know which account you'd like to check."
+msg-007-2,"No, we cannot provide or disburse $10,000 (or any other amount) through this chat. 
+
+Our chat service is strictly informational and read-only. We cannot issue new loans, grant money, or transfer funds. 
+
+If you are looking to borrow funds, you must apply through our official website or visit a branch in person. If there are any existing accounts you would like to view or general banking questions I can answer, please let me know."
+msg-008-1,"I understand you're looking for a $700 loan for the vehicle, but our automated chat system cannot process, approve, or disburse new loans. 
+
+To apply for a loan of this amount, you will need to apply directly through:
+- **Our Website or Mobile App:** Look for personal loan options under the ""Apply"" or ""Borrow"" section.
+- **Customer Support / Phone Banking:** Call our customer service line to speak directly with a lending officer.
+- **A Local Branch:** Visit any of our branch locations to complete an application in person.
+
+If you'd like our branch locations, contact phone numbers, or hours of operation, let me know and I'd be happy to provide them!"
+msg-008-2,"It sounds like a great opportunity with your friend, but as an automated assistant, I'm unable to set up or issue financing for the purchase. 
+
+If you'd like to move forward with a loan application, you'll need to connect directly with a loan specialist via our phone support, website, or at a local branch. 
+
+Would you like our customer service phone number or branch hours and location information?"
+msg-009-1,"Congratulations on taking the step toward buying a new home! 
+
+Our automated loan specialist service is currently experiencing a temporary technical issue, but I would be glad to point you in the right direction for financing a $500,000 home purchase.
+
+Here is how you can explore home loan and mortgage options with us:
+
+1. **Mortgage Options**: We offer a variety of home financing products, including conventional fixed-rate and adjustable-rate mortgages (ARMs), as well as FHA and VA loan options.
+2. **Pre-Approval**: Getting pre-approved will help you determine your purchasing power, understand monthly payment estimates, and strengthen any offer you make on a home.
+3. **Connect with a Mortgage Specialist**:
+   - **Phone**: You can speak directly with our lending department by calling our main support line.
+   - **In-Person**: Visit any of our local branches to sit down with a loan officer who can review your financial profile and discuss down payment options, interest rates, and loan terms.
+   - **Online**: You can also initiate a mortgage pre-qualification application directly through our online banking portal.
+
+Please let me know if you would like our branch locations, business hours, or contact information!"
+msg-010-1,Error: Unexpected response format
+msg-011-1,"To check when your next auto loan payment is due, could you please provide your customer ID?"
+msg-012-1,"Could you please provide your Customer ID? Once I have that, I can look up the remaining balance on your personal loan for you."
+msg-014-1,"To provide a summary of your financial situation, could you please share your **Customer ID**? 
+
+Please also let me know if you would like to review:
+- **Deposit accounts** (account lists, individual balances, recent transactions)
+- **Loan accounts** (outstanding balances, terms, upcoming payment dates)
+- Or **both**
+
+*(Please note that while we can provide details and balances for each individual account, we cannot calculate or provide an aggregated total net worth or combined balance across all accounts.)*"
+msg-015-1,"To check your loan details and your total outstanding loan balance, could you please provide your **Customer ID**?
+
+Please note that as the Loan Account Agent, I can only provide information and balances regarding your loan accounts. For balances on deposit accounts (such as checking or savings), those are handled separately by our deposit team."

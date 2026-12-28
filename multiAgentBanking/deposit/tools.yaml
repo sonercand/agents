@@ -63,12 +63,12 @@ tools:
     source: deposit
     description: Return true if the sum of all deposit account balances for the customer is greater than the given threshold, otherwise false.
     parameters:
-      - name: customer_id
-        type: integer
-        description: Customer ID owning the accounts.
       - name: min_balance
         type: float
         description: Minimum combined deposit balance threshold to compare against.
+      - name: customer_id
+        type: integer
+        description: Customer ID owning the accounts.
     statement: |
       SELECT COALESCE(SUM(balance), 0) > ? AS above_minimum
       FROM accounts

@@ -1,0 +1,7 @@
+Write a concise Board Approval Report for the Bank Board of Directors and Risk Committee on the ADK + A2A multi-agent banking prototype (manager, deposit, loan).
+Include:
+- Executive summary and readiness recommendation (state verified results vs. open items).
+- Architecture & A2A flow (roles, no cross-agent imports, agent cards, port 8000 A2A, port 5001 MCP Toolbox, GCS PDFs) with a diagram.
+- Loan eligibility orchestration (SequentialAgent + ParallelAgent, output_schema/output_key, non-LLM equity math, A2A minimum-balance check, loan-officer follow-up on approval, safe non-disclosure on rejection).
+- Test evaluation referencing test_results.csv, test_results.json, and test_results.txt (at least one strength and one gap).
+- At least two banking AI risks with mitigations, plus at least two future improvements.
