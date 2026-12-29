@@ -1,6 +1,5 @@
 # Multi-Agent Banking System: Board Report & Risk Analysis
-
-**Prepared for:** Board of Directors & Executive Committee  
+ 
 **Platform:** Google ADK, A2A Protocol, Vertex AI, MCP Database Toolbox  
 **Status:** Prototype Complete — Guardrails & Hardening Verified; Full Loan Runs Constrained by Lab Quota
 
@@ -36,6 +35,7 @@ Deposit queries and loan-workflow hardening worked as intended, eliminating cras
 * **Manager Agent (`manager/`):** Answers general banking questions directly (hours, contact, services) and delegates deposit or loan queries via `RemoteA2aAgent` without manual transfers.
 * **Deposit Account Agent (`deposit/`):** Owns deposit tools (account list, per-account balances, recent transactions, and a boolean minimum-balance check) and enforces a guardrail against disclosing aggregate balances across all accounts.
 * **Loan Account Agent (`loan/`):** Owns loan tools (outstanding balance, loan terms, next payment date), evaluates policy and customer PDFs from GCS, calculates exposure deterministically, and checks equity against `deposit` over A2A.
+
 
 ---
 
@@ -83,8 +83,21 @@ Deposit queries and loan-workflow hardening worked as intended, eliminating cras
 3. **Expand test coverage & deployment topology:** Add more loan types, amounts, and customer profiles to `test_scenarios.csv`, and run agents on separate ports/hosts with updated `agent.json` URLs.
 
 ---
+## 7. Screenshot;
+![Manager ADK Web View](docs/manager1.png)
+![Manager to Loan A2A Delegation](docs/mangerLoan1.png)
+![Direct Loan Check](docs/loanDirect1.png)
+![Loan Approval 429 Error](docs/loanDirectApproval429_1.png)
+![Deposit Check 1](docs/deposit1.png)
+![Deposit Direct 1](docs/depositDirect1.png)
+![Deposit Direct 2](docs/depositDirect2.png)
+![Deposit Direct Guardrail](docs/depositDirectGuardrail1.png)
+![Guardrail 1](docs/guardrail1.png)
+![Guardrail 2](docs/guardrail2.png)
 
 ## Submission Checklist
 * [ ] Include `test_results.csv`, `test_results.json`, and `test_results.txt`
 * [ ] Attach `loan` web UI screenshots (approval/rejection attempts, final state, deposit guardrail checks)
 * [ ] Confirm `.env` is excluded and credentials remain env-var-backed
+
+
